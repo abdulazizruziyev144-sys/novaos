@@ -1,0 +1,34 @@
+# NovaOS v0.3 Handoff
+
+- **Repo:** `abdulazizruziyev144-sys/novaos` (MIT)
+- **Baseline:** v0.2 headless `archiso` TTY/CLI (`novaos-0.2-x86_64.iso`)
+- **Target:** v0.3 XFCE overlay on `v0.2/airootfs` (VMware Workstation test target, no Secure Boot)
+
+## Canonical Decisions
+- **Terminal:** `v0.3/airootfs/etc/xdg/xfce4/terminal/terminalrc` only (no `xfce4-terminal.xml` so migration is not blocked)
+- **Time-sync override:** single `systemd-time-wait-sync.service.d` timeout (45s)
+- **Swap / zram:** `zram-generator.conf` (`zstd`, `min(ram / 2, 4096)`, swap priority `100`) + `99-novaos-zram.conf`
+- **Welcome flow:** `novaos-welcome` + `novaos-welcome.sh` (respects `NOVA_NO_WELCOME=1`, `NOVA_GATE=1`, `CI`, non-TTY)
+
+## Overlay Files Status
+- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml` — draft/needs XML check
+- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml` — draft/needs XML check
+- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml` — draft/needs XML check
+- `v0.3/airootfs/etc/xdg/xfce4/terminal/terminalrc` — canonical draft
+- `v0.3/airootfs/etc/xdg/autostart/novaos-wallpaper.desktop` — draft
+- `v0.3/airootfs/usr/local/lib/novaos/wallpaper-once` — needs `shellcheck` + line-break cleanup
+- `v0.3/airootfs/etc/lightdm/lightdm-gtk-greeter.conf.d/50-novaos.conf` — draft
+- `v0.3/airootfs/etc/systemd/zram-generator.conf` — draft
+- `v0.3/airootfs/etc/sysctl.d/99-novaos-zram.conf` — draft
+- `v0.3/airootfs/etc/systemd/system/systemd-time-wait-sync.service.d/` — reconcile `10-novaos-timeout.conf` (30s) vs `novaos.conf` (45s)
+- `v0.3/airootfs/etc/profile.d/novaos-welcome.sh` — needs `shellcheck -s sh` + line-break cleanup
+- `v0.3/airootfs/usr/local/bin/novaos-welcome` — needs `shellcheck` + heredoc cleanup
+
+## Next Task (One Per New Chat)
+1. Reconcile the draft files above and verify `shellcheck` + `xml.etree.ElementTree` parse checks.
+2. Add `v0.3/packages.xfce.x86_64` and `nova` CLI wrapper (`0755`).
+3. Stage `novaos-health`, `novaos-install`, `novaos-channel`, and `gate()` checks.
+
+## Guardrails
+- Do not regenerate the full `archiso` profile or touch unrelated modules unless requested.
+- Note any unverified/unbooted items explicitly.
