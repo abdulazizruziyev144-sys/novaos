@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=NovaOS default background
+Exec=/usr/local/lib/novaos/wallpaper-once
+OnlyShowIn=XFCE;
+NoDisplay=true

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Print a short NovaOS welcome. Silent for automation and non-TTY use.
+# Exit status: 0 success or suppressed, 2 usage error.
+set -euo pipefail
+
+if (($#)); then
+    echo 'usage: novaos-welcome' >&2
+    exit 2
+fi
+
+[[ ${NOVA_NO_WELCOME:-} != 1 && ${NOVA_GATE:-} != 1 && -z ${CI:-} ]] || exit 0
+[[ -t 0 && -t 1 ]] || exit 0
+
+cat <<'TEXT'
+Welcome to NovaOS.
+
+  novaos-doctor    check this system
+  novaos-health    health report
+  novaos-install   install to disk (read the runbook first)
+  novaos-channel   manage the package snapshot
+
+Set NOVA_NO_WELCOME=1 to hide this message.
+TEXT

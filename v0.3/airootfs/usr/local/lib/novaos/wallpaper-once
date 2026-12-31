@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Set a solid NovaOS background once per user; never overwrite existing settings.
+set -euo pipefail
+
+marker=${XDG_STATE_HOME:-$HOME/.local/state}/novaos/wallpaper-set
+[[ ! -e $marker ]] || exit 0
+
+prop() { xfconf-query -c xfce4-desktop -p "$1" "${@:2}"; }
+
+outputs=$(xrandr --query | awk '$2 == "connected" { print $1 }')
+[[ -n $outputs ]] || { echo 'wallpaper-once: no connected monitor' >&2; exit 1; }
+
+while IFS= read -r output; do
+    base=/backdrop/screen0/monitor$output/workspace0
+    if prop "$base/last-image" >/dev/null 2>&1 || prop "$base/image-style" >/dev/null 2>&1; then
+        continue
+    fi
+    prop "$base/color-style" -n -t int -s 0
+    prop "$base/rgba1" -n -t double -s 0.117647 -t double -s 0.117647 -t double -s 0.117647 -t double -s 1.0
+    prop "$base/image-style" -n -t int -s 0
+done <<<"$outputs"
+
+mkdir -p -- "${marker%/*}"
+: >"$marker"
