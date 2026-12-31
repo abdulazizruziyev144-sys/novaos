@@ -1,6 +1,6 @@
 # NovaOS v0.3 Handoff
 
-- **Repo:** `abdulazizruziyev144-sys/novaos` (MIT)
+- **Repo:** `mvpzcs2/novaos` (MIT)
 - **Baseline:** v0.2 headless `archiso` TTY/CLI (`novaos-0.2-x86_64.iso`)
 - **Target:** v0.3 XFCE overlay on `v0.2/airootfs` (VMware Workstation test target, no Secure Boot)
 
@@ -11,21 +11,21 @@
 - **Welcome flow:** `novaos-welcome` + `novaos-welcome.sh` (respects `NOVA_NO_WELCOME=1`, `NOVA_GATE=1`, `CI`, non-TTY)
 
 ## Overlay Files Status
-- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml` — draft/needs XML check
-- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml` — draft/needs XML check
-- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml` — draft/needs XML check
-- `v0.3/airootfs/etc/xdg/xfce4/terminal/terminalrc` — canonical draft
-- `v0.3/airootfs/etc/xdg/autostart/novaos-wallpaper.desktop` — draft
-- `v0.3/airootfs/usr/local/lib/novaos/wallpaper-once` — needs `shellcheck` + line-break cleanup
-- `v0.3/airootfs/etc/lightdm/lightdm-gtk-greeter.conf.d/50-novaos.conf` — draft
-- `v0.3/airootfs/etc/systemd/zram-generator.conf` — draft
-- `v0.3/airootfs/etc/sysctl.d/99-novaos-zram.conf` — draft
-- `v0.3/airootfs/etc/systemd/system/systemd-time-wait-sync.service.d/` — reconcile `10-novaos-timeout.conf` (30s) vs `novaos.conf` (45s)
-- `v0.3/airootfs/etc/profile.d/novaos-welcome.sh` — needs `shellcheck -s sh` + line-break cleanup
-- `v0.3/airootfs/usr/local/bin/novaos-welcome` — needs `shellcheck` + heredoc cleanup
+- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml` — written, static checks only, not booted
+- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml` — written, static checks only, not booted
+- `v0.3/airootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml` — written, static checks only, not booted
+- `v0.3/airootfs/etc/xdg/xfce4/terminal/terminalrc` — written, static checks only, not booted
+- `v0.3/airootfs/etc/xdg/autostart/novaos-wallpaper.desktop` — written, static checks only, not booted
+- `v0.3/airootfs/usr/local/lib/novaos/wallpaper-once` — written, static checks only, not booted
+- `v0.3/airootfs/etc/lightdm/lightdm-gtk-greeter.conf.d/50-novaos.conf` — written, static checks only, not booted
+- `v0.3/airootfs/etc/systemd/zram-generator.conf` — written, static checks only, not booted
+- `v0.3/airootfs/etc/sysctl.d/99-novaos-zram.conf` — written, static checks only, not booted
+- `v0.3/airootfs/etc/systemd/system/systemd-time-wait-sync.service.d/10-novaos-timeout.conf` — written, static checks only, not booted
+- `v0.3/airootfs/etc/profile.d/novaos-welcome.sh` — written, static checks only, not booted
+- `v0.3/airootfs/usr/local/bin/novaos-welcome` — written, static checks only, not booted
 
 ## Next Task (One Per New Chat)
-1. Reconcile the draft files above and verify `shellcheck` + `xml.etree.ElementTree` parse checks.
+1. ~~Overlay files~~ done; boot test in VMware still open.
 2. Add `v0.3/packages.xfce.x86_64` and `nova` CLI wrapper (`0755`).
 3. Stage `novaos-health`, `novaos-install`, `novaos-channel`, and `gate()` checks.
 
