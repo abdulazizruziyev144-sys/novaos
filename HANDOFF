@@ -2,7 +2,7 @@
 
 - **Repo:** `mvpzcs2/novaos` (MIT)
 - **Baseline:** v0.2 headless `archiso` TTY/CLI (`novaos-0.2-x86_64.iso`)
-- **Target:** v0.3 XFCE overlay on `v0.2/airootfs` (VMware Workstation test target, no Secure Boot)
+- **Target:** v0.3 XFCE: archiso v92 `releng` + files from the v0.2 ISO + `v0.3/` (VMware Workstation test target, no Secure Boot)
 
 ## Canonical Decisions
 - **Terminal:** `v0.3/airootfs/etc/xdg/xfce4/terminal/terminalrc` only (no `xfce4-terminal.xml` so migration is not blocked)
@@ -24,10 +24,14 @@
 - `v0.3/airootfs/etc/profile.d/novaos-welcome.sh` — written, static checks only, not booted
 - `v0.3/airootfs/usr/local/bin/novaos-welcome` — written, static checks only, not booted
 
+## Build (see BUILD-v0.3.md)
+- `build-v0.3.sh` assembles the profile and runs `gate()`; `v0.3/packages.x86_64` and `v0.3/baseline.files` drive it.
+- LightDM is enabled; live user `nova` is created at boot only (not copied by `novaos-install`).
+
 ## Next Task (One Per New Chat)
-1. ~~Overlay files~~ done; boot test in VMware still open.
-2. Add `v0.3/packages.xfce.x86_64` and `nova` CLI wrapper (`0755`).
-3. Stage `novaos-health`, `novaos-install`, `novaos-channel`, and `gate()` checks.
+1. Build and boot the ISO (VMware and QEMU); fix what fails.
+2. `nova` CLI written (stub-tested). Still open: `novaos-welcome` app, bazaar and Sober modules.
+3. Test `novaos-install`: an installed system gets LightDM, so the first-boot username must be created before login.
 
 ## Guardrails
 - Do not regenerate the full `archiso` profile or touch unrelated modules unless requested.

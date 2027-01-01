@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# nova: small pacman wrapper.
+# Exit status: 0 success, 1 operation failed, 2 usage error.
+set -uo pipefail
+
+usage() {
+    cat >&2 <<'USAGE'
+usage: nova [--dry-run] COMMAND [ARG...]
+  search TERM...     search the repositories
+  info PACKAGE...    show package details
+  install PACKAGE... install packages
+  remove PACKAGE...  remove packages and unused dependencies
+  update             upgrade the system from the pinned snapshot
+  build REPO_DIR     build the ISO from a NovaOS checkout and write a manifest
+USAGE
+    exit 2
+}
+
+dry=0
+if [[ ${1:-} == --dry-run ]]; then dry=1; shift; fi
+(($#)) || usage
+cmd=$1
+shift
+
+run() {
+    if ((dry)); then
+        printf 'would run:'
+        printf ' %q' "$@"
+        printf '\n'
+    else
+        "$@" || exit 1
+    fi
+}
+
+sudo_run() {
+    if ((EUID == 0)); then run "$@"; else run sudo "$@"; fi
+}
+
+no_options() {
+    local a
+    for a in "$@"; do [[ $a != -* ]] || usage; done
+}
+
+case $cmd in
+    search) (($#)) || usage; no_options "$@"; run pacman -Ss -- "$@" ;;
+    info) (($#)) || usage; no_options "$@"; run pacman -Si -- "$@" ;;
+    install) (($#)) || usage; no_options "$@"; sudo_run pacman -S --needed -- "$@" ;;
+    remove) (($#)) || usage; no_options "$@"; sudo_run pacman -Rs -- "$@" ;;
+    update) (($# == 0)) || usage; sudo_run pacman -Syu ;;
+    build)
+        (($# == 1)) || usage
+        script=$1/build-v0.3.sh
+        [[ -x $script ]] || { echo "nova: no build-v0.3.sh in $1" >&2; exit 1; }
+        sudo_run "$script" # the script runs its own gate
+        ((dry)) && exit 0
+        out=$1/out-v0.3 iso=novaos-0.3-x86_64.iso
+        (cd "$out" && sha256sum -c --quiet "$iso.sha256") || exit 1
+        read -r sum _ <"$out/$iso.sha256" || exit 1
+        printf '{"iso":"%s","sha256":"%s"}\n' "$iso" "$sum" | sudo tee "$out/manifest.json" >/dev/null || exit 1
+        echo "nova: wrote $out/manifest.json"
+        ;;
+    *) usage ;;
+esac

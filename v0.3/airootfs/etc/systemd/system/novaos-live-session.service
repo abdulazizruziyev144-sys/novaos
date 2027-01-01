@@ -1,0 +1,13 @@
+[Unit]
+Description=NovaOS live desktop user (live medium only)
+ConditionKernelCommandLine=archisobasedir
+After=local-fs.target systemd-sysusers.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/novaos/live-session
+
+[Install]
+WantedBy=graphical.target

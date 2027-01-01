@@ -1,0 +1,32 @@
+name: Build NovaOS ISO
+on:
+  workflow_dispatch:
+  push:
+    branches: ['novaos-v0*']
+permissions:
+  contents: read
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm --needed archiso git curl libarchive squashfs-tools mkinitcpio
+      - uses: actions/checkout@v4
+      - name: Build and gate
+        run: ./build-v0.3.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novaos-0.3-iso
+          path: out-v0.3/
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build-v0.3/build.log
+          if-no-files-found: ignore
