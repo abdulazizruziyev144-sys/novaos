@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Host key hygiene and a one-time account prompt. Installed systems only.
+set -euo pipefail
+# shellcheck disable=SC1091
+. "${NOVA_LIB:-/usr/local/lib/novaos}/common.sh"
+[[ -n $(cmdline_get novaos.slot) ]] || exit 0    # live ISO
+ssh-keygen -A >/dev/null                         # quiet: this runs on the console
+[[ -s ${NOVA_HOSTNAME_FILE:-/etc/hostname} ]] || echo novaos >"${NOVA_HOSTNAME_FILE:-/etc/hostname}"
+[[ $(cmdline_get novaos.trial) != 1 ]] || exit 0 # never block a trial boot on input
+u=''
+while read -r n; do
+    if [[ $(getent shadow "$n" | cut -d: -f2) == \$* ]]; then exit 0; fi
+    u=$n # account exists but power was lost before its password was set
+done < <(awk -F: '$3 >= 1000 && $3 < 60000 { print $1 }' "${NOVA_PASSWD:-/etc/passwd}")
+[[ -t 0 ]] || exit 0
+clear
+echo "NovaOS first boot"
+while [[ -z $u ]]; do
+    read -rp "New username: " u
+    if [[ -z $u ]]; then echo "A username is required for the desktop login"; continue; fi
+    if ! [[ $u =~ ^[a-z_][a-z0-9_-]{0,30}$ ]] || id "$u" >/dev/null 2>&1; then
+        echo "Use a new name: lowercase letters, digits, - or _"; u=''
+    fi
+done
+id "$u" >/dev/null 2>&1 || useradd -m -G wheel -s /usr/bin/zsh "$u"
+until passwd "$u"; do :; done
+clear
